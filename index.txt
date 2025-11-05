@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Havacılıkta Medikal Acil Durumlar - Kelime Bulutu</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Shantell Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Shantell+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            /* İstenen Shantell Sans fontunu uygula */
+            font-family: 'Shantell Sans', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .word-cloud-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap; /* Kelimelerin sığmazsa alt satıra geçmesini sağlar */
+            gap: 0.5rem 1rem; /* GÜNCELLENDİ: Mobil için daha küçük boşluklar */
+            line-height: 1.2;
+        }
+
+        @media (min-width: 768px) { /* md: breakpoint ve sonrası için */
+            .word-cloud-container {
+                gap: 1rem 1.5rem; /* GÜNCELLENDİ: Büyük ekran boşlukları */
+            }
+        }
+
+        .word-item {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem; /* Kelime ve ikon arası boşluk */
+            transition: all 0.2s ease-in-out;
+            padding: 4px 8px;
+            border-radius: 8px;
+        }
+
+        .word-item:hover {
+            transform: scale(1.05); /* Hafif büyüme efekti */
+            background-color: rgba(255, 255, 255, 0.1); /* Hafif vurgu */
+        }
+
+        .speak-icon {
+            font-size: 1em; /* Yazı boyutuna göre ayarlı */
+            opacity: 0.6;
+            transition: opacity 0.2s ease;
+            cursor: pointer; /* Sadece ikonun tıklanabilir olduğunu belirtir */
+        }
+        
+        .word-item:hover .speak-icon {
+            opacity: 1; /* Üzerine gelince ikonu netleştir */
+        }
+
+        .speak-icon:hover {
+            color: #22d3ee; /* İkon üzerine gelince renk değiştir */
+        }
+
+        /* GÜNCELLENDİ: Akışkan (Fluid) Font Boyutları */
+        /* clamp(MIN, PREFERRED, MAX) */
+        .size-5xl { font-size: clamp(2.25rem, 1.5rem + 3vw, 3.75rem); }
+        .size-4xl { font-size: clamp(2rem, 1.3rem + 2.5vw, 3rem); }
+        .size-3xl { font-size: clamp(1.75rem, 1.2rem + 2vw, 2.25rem); }
+        .size-2xl { font-size: clamp(1.3rem, 1rem + 1.5vw, 1.875rem); }
+
+
+        /* GÜNCELLENDİ: Her arka planda okunabilirlik için metin gölgesi */
+        .text-shadow-universal {
+            /* Koyu arka planlar için hafif bir beyaz/açık "glow" */
+            /* Açık arka planlar için hafif bir koyu gölge */
+            text-shadow: 
+                0px 0px 3px rgba(255, 255, 255, 0.4), /* Koyu arkaplan için hafif parlama */
+                0px 1px 2px rgba(0, 0, 0, 0.5);     /* Açık arkaplan için koyu gölge */
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white flex flex-col items-center min-h-screen p-4 sm:p-6 md:p-8">
+
+    <div class="w-full max-w-7xl mx-auto flex flex-col gap-8">
+
+        <!-- Başlık ve Açıklama -->
+        <div class="flex-grow">
+            <div class="text-center">
+                <!-- GÜNCELLENDİ: 'text-shadow-universal' sınıfı eklendi -->
+                <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-cyan-400 mb-4 text-shadow-universal">Aviation Medical Emergencies</h1>
+                <!-- GÜNCELLENDİ: 'text-shadow-universal' sınıfı eklendi -->
+                <p id="instruction-text" class="text-lg text-gray-300 mb-10 text-shadow-universal">
+                    Açıklama için fareyi kelimenin üzerine, telaffuz için 🔊 ikonuna getirin.
+                </p>
+            </div>
+
+            <!-- Kelime Bulutu -->
+            <div class="bg-gray-800 p-6 sm:p-8 md:p-12 rounded-2xl shadow-2xl border border-gray-700">
+                <div id="word-cloud" class="word-cloud-container">
+                    <!-- Terimler ve ses ikonları buraya JavaScript ile eklenecek -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Renk Kodlaması Lejantı (Aşağıda) -->
+        <div class="w-full max-w-5xl mt-8 px-2 mx-auto">
+            <div class="bg-gray-800 p-4 rounded-lg border border-gray-700">
+                <h3 class="text-lg font-semibold text-cyan-400 mb-4 text-left">Renk Kodlaması (Kategori)</h3>
+                <div class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-gray-300">
+                    <div class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded bg-red-500"></span>
+                        <span>Kalp-Damar / Dolaşım</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded bg-blue-400"></span>
+                        <span>Solunum Sistemi</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded bg-purple-500"></span>
+                        <span>Nörolojik / Psikolojik</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded bg-green-400"></span>
+                        <span>Sindirim Sistemi</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded bg-amber-500"></span>
+                        <span>Alerjik / İmmünolojik</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded bg-orange-400"></span>
+                        <span>Travma / Yaralanma</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded bg-gray-300"></span>
+                        <span>Genel / Sistemik</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+
+    <!-- Footer -->
+    <footer class="w-full max-w-7xl mx-auto text-center text-gray-500 text-sm py-8 mt-8">
+        <p>Bu uygulama modern tarayıcılardaki metin okuma özelliğini kullanır.</p>
+    </footer>
+
+    <!-- Gemini Modal (KALDIRILDI) -->
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- 1. VERİ YAPISI ---
+            const medicalTerms = [
+                { term: "HEART ATTACK", category: "red", size: "size-5xl", desc: "Kalp krizidir. Kalp kasına giden kan akışının ciddi şekilde azalması veya kesilmesi." },
+                { term: "STROKE", category: "red", size: "size-4xl", desc: "İnmedir. Beyne giden kan akışının kesintiye uğraması sonucu beyin hasarı." },
+                { term: "CARDIAC ARREST", category: "red", size: "size-4xl", desc: "Kardiyak durmadır. Kalbin aniden atmayı durdurması." },
+                { term: "BLEEDING", category: "red", size: "size-2xl", desc: "Kanamadır. Kontrol edilemeyen ciddi kan kaybı." },
+                { term: "BLOOD PRESSURE ISSUE", category: "red", size: "size-2xl", desc: "Kan basıncı sorunudur. Tehlikeli derecede yüksek (Hipertansiyon) veya düşük (Hipotansiyon) tansiyon." },
+
+                { term: "SHORTNESS OF BREATH", speechTerm: "Shortness. of. Breath.", category: "blue", size: "size-5xl", desc: "Nefes darlığıdır. Solunum güçlüğü, yeterince hava alamama hissi." },
+                { term: "ASTHMA ATTACK", category: "blue", size: "size-3xl", desc: "Astım atağıdır. Havayollarının daralması sonucu ciddi nefes alma güçlüğü." },
+                { term: "COPD", category: "blue", size: "size-3xl", desc: "KOAH (Kronik Obstrüktif Akciğer Hastalağı). Akciğerlerdeki hava akışının kısıtlandığı kronik bir durum." },
+                { term: "HYPOXIA", category: "blue", size: "size-3xl", desc: "Hipoksidir. Vücut dokularının yeterli oksijen alamaması durumu." },
+                { term: "SMOKE INHALATION", category: "blue", size: "size-2xl", desc: "Duman solumadır. Yangın veya duman kaynaklı zehirli gazların solunması." },
+
+                { term: "SEIZURE", category: "purple", size: "size-5xl", desc: "Nöbettir. Beyindeki anormal elektriksel aktivite sonucu geçici kontrol kaybı." },
+                { term: "FAINTING", category: "purple", size: "size-4xl", desc: "Bayılmadır. Beyne giden kan akışının geçici olarak azalması sonucu kısa süreli bilinç kaybı." },
+                { term: "SYNCOPE", category: "purple", size: "size-4xl", desc: "Senkoptur. Bayılma için kullanılan tıbbi terim." },
+                { term: "EPILEPSY", category: "purple", size: "size-4xl", desc: "Epilepsidir (Sara). Tekrarlayan nöbetlere neden olan kronik nörolojik bir bozukluk." },
+                { term: "PANIC ATTACK", category: "purple", size: "size-3xl", desc: "Panik ataktır. Ani ve yoğun korku hissi, genellikle fiziksel belirtilerle (çarpıntı, nefes darlığı) birlikte." },
+                { term: "PARALYZED", category: "purple", size: "size-2xl", desc: "Felçlidir. Vücudun bir bölümünü hareket ettirememe durumu." },
+                { term: "DISORIENTED", category: "purple", size: "size-2xl", desc: "Dezoryantedir. Kişinin yer, zaman veya kimlik konusunda kafasının karışık olması." },
+
+                { term: "NAUSEA", category: "green", size: "size-3xl", desc: "Mide bulantısıdır. Kusma hissi." },
+                { term: "VOMITING", category: "green", size: "size-3xl", desc: "Kusmadır. Mide içeriğinin zorla dışarı atılması." },
+                { term: "FOOD POISONING", category: "green", size: "size-2xl", desc: "Gıda zehirlenmesidir. Kontamine yiyeceklerin tüketilmesinden kaynaklanan hastalık." },
+                { term: "DIARRHEA", category: "green", size: "size-2xl", desc: "İshaldir. Sulu ve sık dışkılama durumu." },
+
+                { term: "ALLERGIC REACTION", category: "amber", size: "size-4xl", desc: "Alerjik reaksiyondur. Vücudun bir maddeye karşı aşırı bağışıklık tepkisi." },
+                { term: "ANAPHYLAXIS", category: "amber", size: "size-3xl", desc: "Anafilaksidir. Hayatı tehdit eden, ciddi ve hızlı gelişen alerjik reaksiyon." },
+
+                { term: "FRACTURE", category: "orange", size: "size-2xl", desc: "Kırıktır. Kemik bütünlüğünün bozulması." },
+                { term: "BACK INJURY", category: "orange", size: "size-2xl", desc: "Sırt yaralanmasıdır. Omurga veya sırt kaslarındaki travma." },
+                { term: "CHOKING", category: "orange", size: "size-3xl", desc: "Boğulmadır. Yabancı bir cismin hava yolunu tıkaması." },
+
+                { term: "INCAPACITATED", category: "gray", size: "size-4xl", desc: "Hareket edemez/Yetersizdir. Bir yaralanma veya hastalık nedeniyle normal işlevlerini yerine getiremez durumda olma." },
+                { term: "DIABETIC ISSUE", category: "gray", size: "size-3xl", desc: "Diyabetik sorundur. Genellikle kan şekerinin tehlikeli derecede düşmesi (Hipoglisemi) veya yükselmesi." },
+                { term: "LABOR", category: "gray", size: "size-3xl", desc: "Doğumdur. Uçuş sırasında doğum eyleminin başlaması veya gerçekleşmesi." },
+                { term: "HYPOGLYCAEMIA", category: "gray", size: "size-2xl", desc: "Hipoglisemidir. Kan şekerinin tehlikeli derecede düşmesi." },
+                { term: "DEHYDRATION", category: "gray", size: "size-2xl", desc: "Dehidrasyondur. Vücudun aşırı sıvı kaybetmesi." },
+                { term: "SUDDEN INCREASE OF FEVER", category: "gray", size: "size-2xl", desc: "Ani ateş yükselmesidir. Vücut sıcaklığının hızla tehlikeli seviyelere çıkması." },
+            ];
+            
+            // Renk kategorilerini Tailwind sınıflarına eşle
+            const colorMap = {
+                red: "text-red-500 hover:text-red-400",
+                blue: "text-blue-400 hover:text-blue-300",
+                purple: "text-purple-500 hover:text-purple-400",
+                green: "text-green-400 hover:text-green-300",
+                amber: "text-amber-500 hover:text-amber-400",
+                orange: "text-orange-400 hover:text-orange-300",
+                gray: "text-gray-300 hover:text-gray-100",
+            };
+
+            const wordCloudContainer = document.getElementById('word-cloud');
+
+            // --- 2. SESLENDİRME (TTS) MOTORUNU HAZIRLA ---
+            let synth = window.speechSynthesis;
+            let voices = [];
+            let isSpeechSupported = 'speechSynthesis' in window;
+
+            function populateVoiceList() {
+                if (isSpeechSupported) {
+                    voices = synth.getVoices().filter(voice => voice.lang.startsWith('en'));
+                }
+            }
+
+            if (isSpeechSupported) {
+                populateVoiceList();
+                if (speechSynthesis.onvoiceschanged !== undefined) {
+                    speechSynthesis.onvoiceschanged = populateVoiceList;
+                }
+                // Talimat metnini güncelle (Zaten yapılmış, 'text-shadow-universal' ile)
+            } else {
+                // Desteklenmiyorsa talimatı değiştir (Zaten yapılmış, 'text-shadow-universal' ile)
+                document.getElementById('instruction-text').innerHTML = "Açıklama için fareyi kelimenin üzerine getirin. <span class='text-red-400'>(Seslendirme desteklenmiyor)</span>";
+            }
+
+
+            // Kelimeyi seslendiren fonksiyon (GÜNCELLENDİ)
+            function speak(text) {
+                if (!isSpeechSupported) {
+                    console.error('Konuşma sentezi desteklenmiyor.');
+                    return;
+                }
+
+                // HATA DÜZELTMESİ 1: Her zaman 'cancel' çağır.
+                // Bu, 'busy' durumunu ve 'onerror' hatalarını önlemeye yardımcı olur.
+                synth.cancel();
+                
+                let utterThis = new SpeechSynthesisUtterance(text);
+                
+                utterThis.onend = () => { /* bittiğinde yapılacak bir şey */ };
+                
+                // Hata loglamasını daha detaylı hale getir
+                utterThis.onerror = (event) => {
+                    console.error('SpeechSynthesisUtterance.onerror', event.error || event);
+                };
+                
+                // HATA DÜZELTMESİ 2: Ses listesi (voices) boşsa veya ses bulunamazsa,
+                // sesi (voice) ayarlamayı deneme. Tarayıcı varsayılanı kullanır.
+                if (voices.length > 0) {
+                    let selectedVoice = voices.find(voice => voice.name === 'Google US English') ||
+                                        voices.find(voice => voice.name === 'Microsoft David - English (United States)') ||
+                                        voices.find(voice => voice.lang === 'en-US') ||
+                                        voices.find(voice => voice.lang.startsWith('en')) || // Daha genel bir İngilizce ses
+                                        voices[0]; 
+                    
+                    if (selectedVoice) {
+                        utterThis.voice = selectedVoice;
+                    }
+                }
+                
+                utterThis.pitch = 1;
+                utterThis.rate = 0.9;
+                
+                // HATA DÜZELTMESİ 3: 'onerror' hatasını önlemek için küçük bir gecikme ekle.
+                // 'cancel()' işleminin tamamlanmasına zaman tanır.
+                setTimeout(() => {
+                    synth.speak(utterThis);
+                }, 50); // 50ms gecikme
+            }
+
+            // --- 3. KELİME BULUTUNU OLUŞTUR ---
+            medicalTerms
+                // GÜNCELLENDİ: Kırmızıları en üste al, diğerlerini kategoriye (renge) göre grupla
+                .sort((a, b) => {
+                    // Kırmızı olanları en üste al
+                    if (a.category === 'red' && b.category !== 'red') {
+                        return -1; // a, b'den önce gelir
+                    }
+                    if (a.category !== 'red' && b.category === 'red') {
+                        return 1; // b, a'dan önce gelir
+                    }
+                    // Diğerlerini kendi içinde alfabetik sırala
+                    return a.category.localeCompare(b.category);
+                }) 
+                .forEach(item => {
+                    const wordElement = document.createElement('div');
+                    wordElement.className = `word-item font-bold ${item.size} ${colorMap[item.category]}`;
+                    wordElement.title = item.desc; // Açıklama için title özelliği eklendi
+
+                    // Kelime metni
+                    const textSpan = document.createElement('span');
+                    textSpan.textContent = item.term;
+                    
+                    wordElement.appendChild(textSpan);
+
+                    // Ses ikonu (Sadece destekleniyorsa ekle)
+                    if (isSpeechSupported) {
+                        const iconSpan = document.createElement('span');
+                        iconSpan.textContent = '🔊';
+                        iconSpan.className = 'speak-icon text-lg';
+                        iconSpan.title = `${item.term} telaffuzunu dinle`;
+                        
+                        // İkona tıklandığında sesi oynat
+                        iconSpan.addEventListener('click', (e) => {
+                            e.stopPropagation(); 
+                            // GÜNCELLENDİ: 'speechTerm' varsa onu kullan, yoksa 'term' kullan
+                            const termToSpeak = item.speechTerm || item.term;
+                            speak(termToSpeak);
+                        });
+                        wordElement.appendChild(iconSpan);
+                    }
+                    
+                    wordCloudContainer.appendChild(wordElement);
+                });
+
+            // --- 4. GEMINI MODAL İŞLEVLERİ (KALDIRILDI) ---
+
+            // --- 5. GEMINI API ENTEGRASYONU (KALDIRILDI) ---
+
+            // --- 6. BASİT MARKDOWN PARSER (KALDIRILDI) ---
+           
+        });
+    </script>
+</body>
+</html>
